@@ -349,6 +349,38 @@ export default function Projects() {
       tags: ["React", "Vite", "Tailwind CSS", "Supabase", "Recharts", "PWA"],
     },
     {
+      id: "13",
+      filterGroup: "apps",
+      tone: "emerald",
+      category: language === "es" ? "Plataforma educativa" : "E-learning platform",
+      title: "Sinergia Ministerial",
+      description:
+        language === "es"
+          ? "Plataforma educativa de cursos en línea y workshops en vivo con chat moderado, rutas formativas, cuentas de usuario y emisión de certificados."
+          : "Online learning platform featuring self-paced courses, live interactive workshops with moderated chat, learning paths, user accounts, and certificates.",
+      image: "/projects/sinergia-ministerial.png",
+      mobileImage: "/projects/sinergia-ministerial-mobile.png",
+      tags: ["TypeScript", "Next.js", "React", "Supabase", "Tailwind CSS"],
+      link: "https://www.sinergiaministerial.com/",
+      url: "sinergiaministerial.com",
+    },
+    {
+      id: "14",
+      filterGroup: "systems",
+      tone: "coral",
+      category: language === "es" ? "Tienda en línea" : "Online store",
+      title: "ValCheck",
+      description:
+        language === "es"
+          ? "Tienda en línea dual de joyería y maquillaje con selector de universo visual, catálogo por categorías, carrito de compras y precios en dólares y bolívares."
+          : "Dual online storefront for jewelry and makeup featuring an interactive brand portal, categorized catalog, shopping cart, and USD/bolivar pricing.",
+      image: "/projects/val-check.png",
+      mobileImage: "/projects/val-check-mobile.png",
+      tags: ["TypeScript", "React", "Vite", "Tailwind CSS", "E-commerce"],
+      link: "https://www.val-check.com/",
+      url: "val-check.com",
+    },
+    {
       id: "07",
       filterGroup: "systems",
       tone: "emerald",
