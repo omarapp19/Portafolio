@@ -26,34 +26,31 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full bg-transparent border-t border-zinc-900/60 py-8 px-6 mt-auto font-sans">
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-400">
-        <div>
-          <span>&copy; {currentYear} Omar Pérez. {t.footer.rights[language]}</span>
-          <span className="text-xs text-zinc-700/60 block mt-1.5 select-none">
+    <footer className="w-full bg-[var(--surface)] border-t border-[var(--border)] py-8 px-4 sm:px-6 mt-auto font-sans relative z-10">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+        <div className="text-center sm:text-left">
+          <span className="text-[var(--text-secondary)] font-medium">
+            &copy; {currentYear} Omar Pérez. {t.footer.rights[language]}
+          </span>
+          <span className="text-xs text-[var(--text-muted)] block mt-1">
             {t.footer.credits[language]}
           </span>
         </div>
 
-        <div className="flex flex-col items-center sm:items-end gap-3.5">
-          <div className="flex items-center gap-5">
-            {socialLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-zinc-300 transition-colors"
-              >
-                {link.name}
-              </a>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-5">
+          {socialLinks.map((link) => (
+            <a
+              key={link.name}
+              href={link.href}
+              target={link.href.startsWith("http") ? "_blank" : undefined}
+              rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+              className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors rounded-md px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              {link.name}
+            </a>
+          ))}
         </div>
       </div>
     </footer>
   );
 }
-
-
-

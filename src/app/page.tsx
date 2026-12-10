@@ -10,31 +10,31 @@ import BackgroundNebulae from "@/components/ui/BackgroundNebulae";
 export default function Home() {
   return (
     <>
-      {/* Slowly drifting background nebulae */}
+      {/* Crisp architectural dot grid & chromatic canopy */}
       <BackgroundNebulae />
 
       {/* Navigation Bar */}
       <Navbar />
 
       {/* Main Content Sections */}
-      <main className="w-full min-h-screen bg-transparent text-zinc-100 flex flex-col relative z-10">
-        {/* Hero Section */}
+      <main className="w-full min-h-screen bg-transparent text-[var(--foreground)] flex flex-col relative z-10">
+        {/* Interactive Hero Section */}
         <Hero />
 
-        {/* Selected Works Bento Showcase */}
+        {/* Filterable Asymmetric Bento Showcase */}
         <Projects />
 
-        {/* Skills & Tools Categorization Matrix */}
+        {/* Color-Coded Technical Capabilities Lanes */}
         <TechStack />
 
-        {/* Experience and Academic Timeline */}
+        {/* Academic Spotlight & Certifications */}
         <ExperienceEducation />
 
-        {/* Contact Form Details */}
+        {/* Contact Form & Profile */}
         <Contact />
       </main>
 
-      {/* Footer Details */}
+      {/* Footer */}
       <Footer />
     </>
   );

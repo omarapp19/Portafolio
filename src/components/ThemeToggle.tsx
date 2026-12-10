@@ -1,22 +1,55 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 import { Sun, Moon, CaretRight, CaretLeft } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+
+const THEME_EVENT = "omar-theme-change";
+
+function subscribeClient() {
+  return () => {};
+}
+
+function subscribeTheme(callback: () => void) {
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  window.addEventListener(THEME_EVENT, callback);
+  return () => {
+    observer.disconnect();
+    window.removeEventListener(THEME_EVENT, callback);
+  };
+}
+
+function getThemeSnapshot(): "dark" | "light" {
+  return document.documentElement.classList.contains("light") ? "light" : "dark";
+}
+
+function getThemeServerSnapshot(): "dark" | "light" {
+  return "dark";
+}
 
 export default function ThemeToggle() {
-  const [mounted, setMounted] = useState(false);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const mounted = useSyncExternalStore(
+    subscribeClient,
+    () => true,
+    () => false
+  );
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getThemeServerSnapshot
+  );
+
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverOpenedAtRef = useRef<number>(0);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    setMounted(true);
-    const isLight = document.documentElement.classList.contains("light");
-    setTheme(isLight ? "light" : "dark");
-
-    // Close when clicking outside
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
@@ -34,26 +67,40 @@ export default function ThemeToggle() {
       clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
     }
-    setIsOpen(true);
+    if (!isOpen) {
+      hoverOpenedAtRef.current = Date.now();
+      setIsOpen(true);
+    }
   };
 
   const handleMouseLeave = () => {
     closeTimeoutRef.current = setTimeout(() => {
       setIsOpen(false);
-    }, 300);
+    }, 280);
+  };
+
+  const handleToggleOpen = () => {
+    if (Date.now() - hoverOpenedAtRef.current < 400) {
+      hoverOpenedAtRef.current = 0;
+      return;
+    }
+    setIsOpen((prev) => !prev);
   };
 
   const toggleTheme = (newTheme: "dark" | "light") => {
     if (newTheme === theme) return;
     if (newTheme === "light") {
       document.documentElement.classList.add("light");
-      localStorage.setItem("theme", "light");
-      setTheme("light");
+      try {
+        localStorage.setItem("theme", "light");
+      } catch {}
     } else {
       document.documentElement.classList.remove("light");
-      localStorage.setItem("theme", "dark");
-      setTheme("dark");
+      try {
+        localStorage.setItem("theme", "dark");
+      } catch {}
     }
+    window.dispatchEvent(new Event(THEME_EVENT));
   };
 
   if (!mounted) return null;
@@ -63,91 +110,82 @@ export default function ThemeToggle() {
   return (
     <div
       ref={containerRef}
-      className={`fixed left-0 top-1/2 -translate-y-1/2 z-50 flex items-center select-none transition-transform duration-300 ease-out ${
-        isOpen ? "translate-x-0" : "-translate-x-[calc(100%-2.25rem)]"
+      className={`hidden min-[1400px]:flex fixed left-0 top-1/2 -translate-y-1/2 z-40 items-center select-none transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        isOpen ? "translate-x-0" : "-translate-x-[calc(100%-2.5rem)]"
       }`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Control Panel */}
+      {/* Solid Architectural Control Panel */}
       <div
-        className={`py-3.5 px-3 flex flex-col items-center gap-3 backdrop-blur-xl transition-colors duration-300 ${
-          isLight
-            ? "bg-white/95 text-zinc-900 border border-l-0 border-zinc-200/90 shadow-[10px_0_35px_rgba(0,0,0,0.08)]"
-            : "bg-zinc-950/95 text-zinc-100 border border-l-0 border-zinc-800/90 shadow-[10px_0_40px_rgba(0,0,0,0.5)]"
-        }`}
+        aria-hidden={!isOpen}
+        className="py-3.5 px-3 flex flex-col items-center gap-2.5 bg-[var(--surface)] text-[var(--foreground)] border border-l-0 border-[var(--border)] shadow-[var(--card-shadow-hover)] rounded-br-2xl rounded-tr-none"
       >
-        <div className="flex flex-col items-center gap-1.5">
-          <span className="text-[9px] font-mono tracking-wider uppercase text-zinc-400 dark:text-zinc-500 font-medium">
-            Modo
-          </span>
+        <span className="text-[10px] font-mono tracking-wider uppercase text-[var(--text-muted)] font-semibold">
+          Tema
+        </span>
 
-          <div
-            className={`relative flex flex-col gap-2 p-1 rounded-full border items-center ${
-              isLight
-                ? "bg-zinc-100/90 border-zinc-200/70"
-                : "bg-zinc-900/80 border-white/[0.08]"
+        <div className="relative flex flex-col gap-2 p-1 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] items-center">
+          {/* Sliding Capsule Indicator */}
+          <motion.div
+            className="absolute w-7 h-7 rounded-full border"
+            style={{
+              backgroundColor: isLight ? "rgba(249, 115, 22, 0.16)" : "rgba(59, 130, 246, 0.22)",
+              borderColor: isLight ? "rgba(234, 88, 12, 0.45)" : "rgba(59, 130, 246, 0.5)",
+            }}
+            animate={{ y: isLight ? 0 : 36 }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { type: "spring", stiffness: 380, damping: 28 }
+            }
+          />
+
+          <button
+            type="button"
+            tabIndex={isOpen ? 0 : -1}
+            onClick={() => toggleTheme("light")}
+            className={`w-7 h-7 flex items-center justify-center rounded-full transition-colors z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+              isLight ? "text-orange-600" : "text-[var(--text-muted)] hover:text-[var(--foreground)]"
             }`}
+            aria-label="Modo claro"
+            title="Modo Claro"
           >
-            {/* Sliding Capsule indicator */}
-            <motion.div
-              className={`absolute w-7 h-7 rounded-full ${
-                isLight
-                  ? "bg-amber-500/15 border border-amber-500/30"
-                  : "bg-blue-500/20 border border-blue-500/40"
-              }`}
-              animate={{
-                y: isLight ? 0 : 36,
-              }}
-              transition={{ type: "spring", stiffness: 380, damping: 26 }}
-            />
+            <Sun size={15} weight={isLight ? "fill" : "regular"} />
+          </button>
 
-            {/* Sun Button (Light Mode) */}
-            <button
-              onClick={() => toggleTheme("light")}
-              className={`w-7 h-7 flex items-center justify-center rounded-full transition-colors z-10 cursor-pointer ${
-                isLight ? "text-amber-500" : "text-zinc-400 hover:text-zinc-200"
-              }`}
-              aria-label="Modo claro"
-              title="Modo Claro"
-            >
-              <Sun size={15} weight={isLight ? "fill" : "regular"} />
-            </button>
-
-            {/* Moon Button (Dark Mode) */}
-            <button
-              onClick={() => toggleTheme("dark")}
-              className={`w-7 h-7 flex items-center justify-center rounded-full transition-colors z-10 cursor-pointer ${
-                !isLight ? "text-blue-400" : "text-zinc-500 hover:text-zinc-800"
-              }`}
-              aria-label="Modo oscuro"
-              title="Modo Oscuro"
-            >
-              <Moon size={15} weight={!isLight ? "fill" : "regular"} />
-            </button>
-          </div>
+          <button
+            type="button"
+            tabIndex={isOpen ? 0 : -1}
+            onClick={() => toggleTheme("dark")}
+            className={`w-7 h-7 flex items-center justify-center rounded-full transition-colors z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+              !isLight ? "text-[var(--accent)]" : "text-[var(--text-muted)] hover:text-[var(--foreground)]"
+            }`}
+            aria-label="Modo oscuro"
+            title="Modo Oscuro"
+          >
+            <Moon size={15} weight={!isLight ? "fill" : "regular"} />
+          </button>
         </div>
       </div>
 
       {/* Permanently Attached Handle Tab */}
       <button
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-9 h-20 rounded-r-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer backdrop-blur-xl transition-all duration-300 shadow-md ${
-          isLight
-            ? "bg-white/95 border border-l-0 border-zinc-200/90 text-zinc-700 shadow-zinc-300/50 hover:bg-zinc-50"
-            : "bg-zinc-950/95 border border-l-0 border-zinc-800/90 text-zinc-300 shadow-black/70 hover:bg-zinc-900"
-        }`}
+        type="button"
+        onClick={handleToggleOpen}
+        className="w-10 h-20 rounded-r-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer bg-[var(--surface)] border border-l-0 border-[var(--border)] text-[var(--text-secondary)] shadow-[var(--card-shadow)] hover:bg-[var(--surface-elevated)] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         aria-label={isOpen ? "Cerrar panel de tema" : "Abrir panel de tema"}
+        aria-expanded={isOpen}
         title={isOpen ? "Cerrar panel de tema" : "Cambiar a modo " + (isLight ? "oscuro" : "claro")}
       >
         {isOpen ? (
-          <CaretLeft size={16} weight="bold" className="text-zinc-400 hover:text-zinc-200 transition-colors" />
+          <CaretLeft size={16} weight="bold" className="text-[var(--text-muted)]" />
         ) : (
           <>
-            <span className={isLight ? "text-amber-500" : "text-blue-400"}>
-              {isLight ? <Sun size={15} weight="fill" /> : <Moon size={15} weight="fill" />}
+            <span className={isLight ? "text-orange-600" : "text-[var(--accent)]"}>
+              {isLight ? <Sun size={16} weight="fill" /> : <Moon size={16} weight="fill" />}
             </span>
-            <CaretRight size={11} className="text-zinc-500 mt-0.5" />
+            <CaretRight size={11} className="text-[var(--text-muted)]" />
           </>
         )}
       </button>
